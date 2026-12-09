@@ -247,3 +247,46 @@ impl ModSource for Modrinth {
         Ok(vers.into_iter().filter_map(Ver::into_version).collect())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Test réseau (lancer avec `cargo test -- --ignored`).
+    #[tokio::test]
+    #[ignore]
+    async fn live_search_versions_and_dependencies() {
+        let m = Modrinth::new(build_client());
+        let q = SearchQuery {
+            query: "sodium".into(),
+            mc_version: Some("1.20.1".into()),
+            loader: Some(Loader::Fabric),
+            offset: 0,
+        };
+        let hits = m.search(&q).await.expect("search");
+        assert!(!hits.is_empty());
+        let sodium = hits
+            .iter()
+            .find(|h| h.name.to_lowercase().contains("sodium"))
+            .expect("sodium");
+        let vers = m
+            .get_versions(&sodium.id, Some("1.20.1"), Some(Loader::Fabric))
+            .await
+            .expect("versions");
+        assert!(vers[0]
+            .file
+            .url
+            .as_deref()
+            .is_some_and(download::is_allowed_url));
+        let deps = m
+            .get_dependencies(&vers[0], Some("1.20.1"), Some(Loader::Fabric))
+            .await
+            .expect("deps");
+        println!(
+            "{} -> {} deps, file {}",
+            sodium.name,
+            deps.len(),
+            vers[0].file.filename
+        );
+    }
+}
