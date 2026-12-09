@@ -1,8 +1,8 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, type JarReport, type LoaderId, type Target } from "../api";
-import { loaderName } from "../loaders";
+import { loaderBadge, loaderName } from "../loaders";
 import { drop, filters, state } from "../state";
-import { badge, confirmDialog, errText, fmtSize, h, toast } from "../ui";
+import { confirmDialog, errText, fmtSize, h, icon, toast } from "../ui";
 
 const ARCHIVES = [".zip", ".json", ".mrpack"];
 const ext = (p: string) => p.slice(p.lastIndexOf(".")).toLowerCase();
@@ -41,7 +41,7 @@ export function manualView(root: HTMLElement) {
             h("div", { class: "muted" }, `${r.file_name} · ${fmtSize(r.size)}${r.info?.version ? ` · v${r.info.version}` : ""}`),
             w && h("div", { class: "why" }, w),
           ),
-          ...(r.info?.loaders ?? []).map((l) => badge(loaderName(l))),
+          ...(r.info?.loaders ?? []).map((l) => loaderBadge(l)),
           h(
             "button",
             {
@@ -59,7 +59,7 @@ export function manualView(root: HTMLElement) {
             },
             "Identifier (Modrinth)",
           ),
-          h("button", { class: "btn ghost small", "aria-label": "Retirer de la liste", onclick: () => ((reports = reports.filter((x) => x !== r)), draw()) }, "✕"),
+          h("button", { class: "btn ghost icon-btn", "aria-label": "Retirer de la liste", title: "Retirer de la liste", onclick: () => ((reports = reports.filter((x) => x !== r)), draw()) }, icon("close", 16)),
         );
       }),
       h(
@@ -130,6 +130,7 @@ export function manualView(root: HTMLElement) {
     h(
       "div",
       { class: "dropzone", tabindex: "0", role: "button", onclick: () => void browse(), onkeydown: (e: KeyboardEvent) => e.key === "Enter" && void browse() },
+      h("div", { class: "dz-ico" }, icon("add", 30)),
       h("strong", {}, "Glisse tes fichiers .jar ici"),
       h("span", { class: "muted" }, "ou clique pour les choisir. Un modpack (.zip, .json, .mrpack) peut aussi être déposé ici."),
     ),

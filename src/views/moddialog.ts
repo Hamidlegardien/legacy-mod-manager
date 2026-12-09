@@ -1,9 +1,9 @@
 // Fenêtre d'un mod : choix de la version de Minecraft, du loader, de la version du mod, puis installation
 // (avec dépendances et progression).
 import { api, type LoaderId, type ModHit, type ModVersion, type ResolvedDep } from "../api";
-import { COMMON_MC, LOADERS, loaderName } from "../loaders";
+import { COMMON_MC, LOADERS, loaderBadge, loaderName } from "../loaders";
 import { currentTarget, filters, navigate, onProgress, state } from "../state";
-import { badge, errText, fmtSize, h, modal, toast, type ModalHandle } from "../ui";
+import { badge, errText, fmtSize, h, icon, modal, skeletons, toast, type Child, type ModalHandle } from "../ui";
 
 const CHANNEL: Record<string, string> = { release: "stable", beta: "bêta", alpha: "alpha" };
 const openPage = (url: string) => api.openExternal(url).catch((e) => toast("err", errText(e)));
@@ -144,7 +144,7 @@ export function openModDialog(hit: ModHit) {
   const renderActions = () => {
     const v = versions[chosen];
     actions.replaceChildren(
-      h("button", { class: "btn ghost", onclick: () => openPage(hit.page_url) }, "Voir la page"),
+      h("button", { class: "btn ghost", onclick: () => openPage(hit.page_url) }, icon("external", 16), "Voir la page"),
       h(
         "button",
         {
@@ -152,6 +152,7 @@ export function openModDialog(hit: ModHit) {
           disabled: !v || !loader,
           onclick: () => (v!.manual_url ? manualDialog(v!, hit.name) : void installFlow(m, hit, v!, mc, loader!)),
         },
+        icon(v?.manual_url ? "external" : "download", 16),
         v?.manual_url ? "Téléchargement manuel requis" : "Installer",
       ),
     );
@@ -168,7 +169,7 @@ export function openModDialog(hit: ModHit) {
     );
     const v = versions[chosen];
     versionsBox.replaceChildren(
-      h("label", {}, "Version du mod : ", sel),
+      sel,
       h(
         "p",
         { class: "muted" },
@@ -187,7 +188,7 @@ export function openModDialog(hit: ModHit) {
       versionsBox.replaceChildren(h("p", { class: "warn" }, "Choisis une version de Minecraft et un loader pour voir les versions compatibles."));
       return;
     }
-    versionsBox.replaceChildren(h("p", { class: "muted" }, "Chargement des versions…"));
+    versionsBox.replaceChildren(...skeletons(1));
     try {
       versions = await api.getModVersions(hit.source, hit.id, mc, loader);
     } catch (e) {
@@ -199,31 +200,34 @@ export function openModDialog(hit: ModHit) {
     renderActions();
   };
 
+  // Trois étapes numérotées : Minecraft → loader → version du mod. Avec un modpack, les deux premières sont fixées.
+  const step = (n: number, title: string, ...body: Child[]) =>
+    h("div", { class: "step" }, h("span", { class: "step-n" }, String(n)), h("div", { class: "step-body" }, h("strong", {}, title), ...body));
   const controls = f.pack
-    ? h("p", { class: "muted" }, `Pour le modpack « ${f.pack.name} » : Minecraft ${mc} · ${loaderName(loader ?? "")}`)
-    : h(
-        "div",
-        { class: "row" },
-        h("label", {}, "Minecraft : ", h("input", { type: "text", list: "mc-versions", value: mc, onchange: (e: Event) => ((mc = (e.target as HTMLInputElement).value.trim()), void load()) })),
-        h(
-          "label",
-          {},
-          "Loader : ",
+    ? [
+        step(1, "Version de Minecraft", badge(`Minecraft ${mc}`), h("span", { class: "muted" }, `fixée par le modpack « ${f.pack.name} »`)),
+        step(2, "Loader", loader ? loaderBadge(loader, true) : badge("—"), h("span", { class: "muted" }, "fixé par le modpack")),
+      ]
+    : [
+        step(1, "Version de Minecraft", h("input", { type: "text", list: "mc-versions", value: mc, "aria-label": "Version de Minecraft", placeholder: "ex. 1.20.1", onchange: (e: Event) => ((mc = (e.target as HTMLInputElement).value.trim()), void load()) })),
+        step(
+          2,
+          "Loader",
           h(
             "select",
-            { onchange: (e: Event) => ((loader = ((e.target as HTMLSelectElement).value || null) as LoaderId | null), void load()) },
+            { "aria-label": "Loader", onchange: (e: Event) => ((loader = ((e.target as HTMLSelectElement).value || null) as LoaderId | null), void load()) },
             h("option", { value: "" }, "—"),
             ...LOADERS.map((l) => h("option", { value: l.id, selected: l.id === loader }, l.name)),
           ),
         ),
         h("datalist", { id: "mc-versions-dlg" }, ...COMMON_MC.map((v) => h("option", { value: v }))),
-      );
+      ];
 
   m.body.append(
     h("div", { class: "row" }, sourceBadge(hit.source), h("span", { class: "muted" }, hit.author ? `par ${hit.author}` : "")),
     h("p", {}, hit.description),
-    controls,
-    versionsBox,
+    ...controls,
+    step(3, "Version du mod", versionsBox),
     actions,
   );
   void load();

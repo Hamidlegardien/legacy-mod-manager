@@ -1,6 +1,6 @@
 // Panneau « Que veux-tu installer, et pour quoi ? » partagé par plusieurs vues.
-import { h, toast } from "../ui";
-import { COMMON_MC, hasInstalled, loaderCards, loaderHelpBox, loaderName, recommend, showInstallLoaderHelp } from "../loaders";
+import { badge, h, icon, toast } from "../ui";
+import { COMMON_MC, hasInstalled, loaderBadge, loaderCards, loaderHelpBox, loaderName, recommend, showInstallLoaderHelp } from "../loaders";
 import { filters, navigate, saveCtx, state } from "../state";
 
 export function targetPanel(onChange: () => void, hits: () => { loaders: string[] }[] = () => []): HTMLElement {
@@ -32,7 +32,7 @@ export function targetPanel(onChange: () => void, hits: () => { loaders: string[
         "div",
         { class: "row" },
         h("label", {}, "Modpack : ", sel),
-        f.pack && h("span", { class: "muted" }, `Minecraft ${f.mc} · ${loaderName(f.loader ?? "")} (fixés par le modpack)`),
+        f.pack && [badge(`Minecraft ${f.mc}`, "pill"), f.loader && loaderBadge(f.loader, true), h("span", { class: "muted" }, "fixés par le modpack")],
       ),
     );
   } else {
@@ -64,7 +64,7 @@ export function targetPanel(onChange: () => void, hits: () => { loaders: string[
         h(
           "button",
           {
-            class: "btn",
+            class: "btn magic",
             type: "button",
             onclick: () => {
               const r = recommend(state.ctx.mc, hits());
@@ -74,6 +74,7 @@ export function targetPanel(onChange: () => void, hits: () => { loaders: string[
               onChange();
             },
           },
+          icon("sparkles"),
           "Je ne sais pas, choisis pour moi",
         ),
       ),

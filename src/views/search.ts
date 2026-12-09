@@ -1,7 +1,7 @@
 import { api, type ModHit, type SourceId } from "../api";
-import { loaderName } from "../loaders";
+import { loaderBadge, loaderName } from "../loaders";
 import { filters, navigate, state } from "../state";
-import { add, badge, errText, fmtNum, h, toast } from "../ui";
+import { add, emptyState, errText, fmtNum, h, icon, skeletons, toast } from "../ui";
 import { openModDialog, sourceBadge } from "./moddialog";
 import { targetPanel } from "./target";
 
@@ -30,7 +30,7 @@ function hitCard(hit: ModHit): HTMLElement {
       h(
         "div",
         { class: "row" },
-        ...hit.loaders.map((l) => badge(loaderName(l), l === loader ? "match" : "")),
+        ...hit.loaders.map((l) => loaderBadge(l, l === loader)),
         h("span", { class: "muted" }, `${fmtNum(hit.downloads)} téléchargements`),
       ),
       !compatible && loader && h("p", { class: "why" }, `Ce mod n'existe pas pour ${loaderName(loader)} (disponible : ${hit.loaders.map(loaderName).join(", ")}).`),
@@ -64,7 +64,7 @@ export function searchView(root: HTMLElement) {
     const { loader } = filters();
     const sorted = [...hits].sort((a, b) => Number(!(!loader || !a.loaders.length || a.loaders.includes(loader))) - Number(!(!loader || !b.loaders.length || b.loaders.includes(loader))));
     results.replaceChildren(...sorted.map(hitCard));
-    if (!hits.length) results.replaceChildren(h("p", { class: "muted center" }, "Lance une recherche pour voir des mods."));
+    if (!hits.length) results.replaceChildren(emptyState("search", "Cherche ton premier mod", "Tape un nom (Sodium, JEI, Create…) puis appuie sur Entrée."));
   };
 
   const redrawPanel = () => {
@@ -90,6 +90,7 @@ export function searchView(root: HTMLElement) {
     const sources: SourceId[] = choice === "all" ? (cfEnabled ? ["modrinth", "curseforge"] : ["modrinth"]) : [choice as SourceId];
     offset = append ? offset + PAGE : 0;
     moreHost.replaceChildren(h("span", { class: "muted" }, "Recherche…"));
+    if (!append) results.replaceChildren(...skeletons(5));
     const settled = await Promise.allSettled(
       sources.map((s) => api.searchMods(s, { query: queryInput.value.trim(), mc_version: f.mc || null, loader: null, offset })),
     );
@@ -102,8 +103,9 @@ export function searchView(root: HTMLElement) {
     for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (l[i]) merged.push(l[i]);
     hits = append ? [...hits, ...merged] : merged;
     draw();
+    if (!hits.length) results.replaceChildren(emptyState("inbox", "Aucun résultat", "Essaie un autre nom, ou change la source."));
     moreHost.replaceChildren(
-      merged.length ? h("button", { class: "btn", onclick: () => void run(true) }, "Charger plus") : h("span", { class: "muted" }, hits.length ? "Fin des résultats." : "Aucun résultat."),
+      merged.length ? h("button", { class: "btn", onclick: () => void run(true) }, "Charger plus") : h("span", { class: "muted" }, hits.length ? "Fin des résultats." : ""),
     );
   }
 
@@ -112,7 +114,7 @@ export function searchView(root: HTMLElement) {
   add(root, 
     h("h1", {}, "Rechercher des mods"),
     panelHost,
-    h("div", { class: "searchbar" }, queryInput, sourceSel, h("button", { class: "btn primary", onclick: () => void run(false) }, "Rechercher")),
+    h("div", { class: "searchbar" }, icon("search", 20), queryInput, sourceSel, h("button", { class: "btn primary", onclick: () => void run(false) }, "Rechercher")),
     !cfEnabled &&
       h(
         "p",

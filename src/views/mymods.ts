@@ -1,7 +1,7 @@
 import { api, type LocalMod } from "../api";
-import { loaderName } from "../loaders";
+import { loaderBadge } from "../loaders";
 import { currentTarget, filters, state } from "../state";
-import { add, badge, confirmDialog, errText, fmtSize, h, toast } from "../ui";
+import { add, badge, confirmDialog, emptyState, errText, fmtSize, h, icon, skeletons, toast } from "../ui";
 import { targetPanel } from "./target";
 
 export function myModsView(root: HTMLElement) {
@@ -11,7 +11,7 @@ export function myModsView(root: HTMLElement) {
   async function load() {
     const f = filters();
     if (state.settings.mode === "modpack" && !f.pack) return list.replaceChildren();
-    list.replaceChildren(h("p", { class: "muted" }, "Chargement…"));
+    list.replaceChildren(...skeletons(3));
     const target = currentTarget();
     let mods: LocalMod[];
     try {
@@ -19,7 +19,7 @@ export function myModsView(root: HTMLElement) {
     } catch (e) {
       return list.replaceChildren(h("p", { class: "warn" }, errText(e)));
     }
-    if (!mods.length) return list.replaceChildren(h("p", { class: "muted center" }, "Aucun mod ici pour le moment. Utilise l'onglet « Rechercher »."));
+    if (!mods.length) return list.replaceChildren(emptyState("mods", "Aucun mod ici pour le moment", "Utilise l'onglet « Rechercher » pour en installer."));
     list.replaceChildren(
       ...mods.map((m) =>
         h(
@@ -41,7 +41,7 @@ export function myModsView(root: HTMLElement) {
             h("strong", {}, m.info?.name ?? m.managed?.name ?? m.file_name),
             h("div", { class: "muted" }, `${m.file_name} · ${fmtSize(m.size)}${m.info?.version ? ` · v${m.info.version}` : ""}`),
           ),
-          ...(m.info?.loaders ?? []).map((l) => badge(loaderName(l))),
+          ...(m.info?.loaders ?? []).map((l) => loaderBadge(l)),
           m.managed ? badge("installé par l'appli", "match") : badge("ajouté à la main"),
           h(
             "button",
@@ -58,6 +58,7 @@ export function myModsView(root: HTMLElement) {
                 }
               },
             },
+            icon("trash", 15),
             "Supprimer",
           ),
         ),
