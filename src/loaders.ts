@@ -1,7 +1,7 @@
 // Informations pédagogiques sur les mod loaders + composants de choix.
 import type { InstalledVersion, LoaderId } from "./api";
 import { api } from "./api";
-import { h, modal, toast, errText } from "./ui";
+import { badge, h, icon, modal, toast, errText } from "./ui";
 
 export interface LoaderInfo {
   id: LoaderId;
@@ -18,6 +18,9 @@ export const LOADERS: LoaderInfo[] = [
 ];
 
 export const loaderName = (id: string) => LOADERS.find((l) => l.id === id)?.name ?? id;
+
+/** Pastille de loader à sa couleur (Forge orange, Fabric sable…). `match` = c'est le loader choisi. */
+export const loaderBadge = (id: string, match = false) => badge(loaderName(id), `ld ld-${id}${match ? " match" : ""}`);
 
 export const COMMON_MC = ["1.21.4", "1.21.1", "1.20.6", "1.20.4", "1.20.2", "1.20.1", "1.19.4", "1.19.2", "1.18.2", "1.17.1", "1.16.5", "1.14.4", "1.12.2", "1.8.9"];
 
@@ -64,13 +67,15 @@ export function loaderCards(selected: LoaderId | null, mc: () => string, onPick:
             class: `loader-card${sel === l.id ? " selected" : ""}${ok ? "" : " unlikely"}`,
             type: "button",
             "aria-pressed": sel === l.id ? "true" : "false",
+            style: `--c: var(--${l.id})`,
             onclick: () => {
               onPick(l.id);
               render(l.id);
             },
           },
+          h("span", { class: "lc-ico" }, icon(l.id, 22)),
           h("strong", {}, l.name),
-          h("span", {}, l.blurb),
+          h("span", { class: "lc-text" }, l.blurb),
           !ok && h("em", {}, `Pas de ${l.name} pour la ${mc()}.`),
         );
       }),

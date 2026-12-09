@@ -6,7 +6,7 @@ mod loaders;
 mod modpacks;
 mod sources;
 
-use commands::{local, modpacks as packs, mods, settings, AppState};
+use commands::{local, modpacks as packs, mods, settings, window, AppState};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -47,6 +47,7 @@ pub fn run() {
             local::inspect_jars,
             local::identify_jar,
             local::add_local_jars,
+            window::apply_window_effect,
         ])
         .run(tauri::generate_context!());
     if let Err(e) = result {

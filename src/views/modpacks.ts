@@ -1,8 +1,8 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { api, type LoaderId, type Modpack } from "../api";
-import { COMMON_MC, loaderCards, loaderHelpBox, loaderName, recommend, showInstallLoaderHelp } from "../loaders";
+import { COMMON_MC, loaderBadge, loaderCards, loaderHelpBox, loaderName, recommend, showInstallLoaderHelp } from "../loaders";
 import { navigate, refresh, saveCtx, state } from "../state";
-import { add, badge, confirmDialog, errText, h, modal, promptDialog, toast } from "../ui";
+import { add, badge, confirmDialog, emptyState, errText, h, icon, modal, promptDialog, toast } from "../ui";
 
 export function modpacksView(root: HTMLElement) {
   const host = h("div");
@@ -58,7 +58,9 @@ export function modpacksView(root: HTMLElement) {
             "Restaurer mes mods d'origine",
           ),
         ),
-      ...(packs.length ? packs.map(card) : [h("p", { class: "muted center" }, "Aucun modpack pour le moment.")]),
+      packs.length
+        ? h("div", { class: "packs" }, ...packs.map(card))
+        : emptyState("packs", "Aucun modpack pour le moment", "Un modpack, c'est une liste de mods prête à jouer. Crée le tien avec « Nouveau modpack » ou importe-en un."),
     );
   }
 
@@ -79,27 +81,30 @@ export function modpacksView(root: HTMLElement) {
     };
     return h(
       "article",
-      { class: "pack" },
+      { class: `pack${isActive ? " active" : ""}` },
+      h("div", { class: "pack-head" }, h("strong", { class: "pack-name" }, p.name), isActive && badge("actif", "match")),
       h(
         "div",
-        { class: "grow" },
-        h("div", { class: "row" }, h("strong", {}, p.name), isActive && badge("actif", "match")),
-        h("div", { class: "muted" }, `Minecraft ${p.mc_version} · ${loaderName(p.loader)}${p.loader_version ? ` ${p.loader_version}` : ""} · ${p.mods.length} mod(s)`),
-        h(
-          "div",
-          { class: "row" },
-          h("button", { class: "btn primary", onclick: () => void playDialog(p) }, "Jouer avec ce modpack"),
-          h("button", { class: "btn", onclick: () => use("search") }, "Ajouter des mods"),
-          h("button", { class: "btn", onclick: () => use("mods") }, "Voir les mods"),
-        ),
-        h(
-          "div",
-          { class: "row" },
-          h("button", { class: "btn ghost small", onclick: async () => { const n = await promptDialog("Renommer", "Nouveau nom", p.name); if (n) await run(() => api.renameModpack(p.name, n))(); } }, "Renommer"),
-          h("button", { class: "btn ghost small", onclick: async () => { const n = await promptDialog("Dupliquer", "Nom de la copie", `${p.name} (copie)`); if (n) await run(() => api.duplicateModpack(p.name, n))(); } }, "Dupliquer"),
-          h("button", { class: "btn ghost small", onclick: () => exportDialog(p) }, "Exporter"),
-          h("button", { class: "btn danger small", onclick: async () => { if (await confirmDialog("Supprimer le modpack", `Supprimer « ${p.name} » et tous ses mods ? Cette action est définitive.`, "Supprimer", true)) await run(() => api.deleteModpack(p.name))(); } }, "Supprimer"),
-        ),
+        { class: "row" },
+        badge(`Minecraft ${p.mc_version}`),
+        loaderBadge(p.loader),
+        p.loader_version && badge(`${loaderName(p.loader)} ${p.loader_version}`),
+        badge(`${p.mods.length} mod${p.mods.length > 1 ? "s" : ""}`),
+      ),
+      h("button", { class: "btn primary big", onclick: () => void playDialog(p) }, icon("play"), "Jouer avec ce modpack"),
+      h(
+        "div",
+        { class: "row" },
+        h("button", { class: "btn small", onclick: () => use("search") }, icon("plus", 15), "Ajouter des mods"),
+        h("button", { class: "btn small", onclick: () => use("mods") }, icon("mods", 15), "Voir les mods"),
+      ),
+      h(
+        "div",
+        { class: "row pack-tools" },
+        h("button", { class: "btn ghost small", onclick: async () => { const n = await promptDialog("Renommer", "Nouveau nom", p.name); if (n) await run(() => api.renameModpack(p.name, n))(); } }, "Renommer"),
+        h("button", { class: "btn ghost small", onclick: async () => { const n = await promptDialog("Dupliquer", "Nom de la copie", `${p.name} (copie)`); if (n) await run(() => api.duplicateModpack(p.name, n))(); } }, "Dupliquer"),
+        h("button", { class: "btn ghost small", onclick: () => exportDialog(p) }, "Exporter"),
+        h("button", { class: "btn danger small", onclick: async () => { if (await confirmDialog("Supprimer le modpack", `Supprimer « ${p.name} » et tous ses mods ? Cette action est définitive.`, "Supprimer", true)) await run(() => api.deleteModpack(p.name))(); } }, "Supprimer"),
       ),
     );
   }
@@ -122,7 +127,7 @@ export function modpacksView(root: HTMLElement) {
       h("label", {}, "Version de Minecraft (obligatoire)", mc),
       h("h3", {}, "Quel mod loader veux-tu utiliser ?"),
       holder,
-      h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => { const r = recommend(mc.value.trim()); loader = r.loader; drawCards(); toast("info", r.why, 8000); } }, "Je ne sais pas, choisis pour moi")),
+      h("div", { class: "row" }, h("button", { class: "btn magic", type: "button", onclick: () => { const r = recommend(mc.value.trim()); loader = r.loader; drawCards(); toast("info", r.why, 8000); } }, icon("sparkles"), "Je ne sais pas, choisis pour moi")),
       loaderHelpBox(),
       h("label", {}, "Version du loader", lv),
       h(
@@ -247,7 +252,7 @@ export function modpacksView(root: HTMLElement) {
   draw();
   void rerender();
   add(root, 
-    h("div", { class: "row between" }, h("h1", {}, "Modpacks"), h("div", { class: "row" }, h("button", { class: "btn", onclick: () => void importPack() }, "Importer"), h("button", { class: "btn primary", onclick: createDialog }, "Nouveau modpack"))),
+    h("div", { class: "row between" }, h("h1", {}, "Modpacks"), h("div", { class: "row" }, h("button", { class: "btn", onclick: () => void importPack() }, icon("download", 16), "Importer"), h("button", { class: "btn primary", onclick: createDialog }, icon("plus", 16), "Nouveau modpack"))),
     host,
   );
 }

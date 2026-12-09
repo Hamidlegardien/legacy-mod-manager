@@ -1,6 +1,11 @@
 // Petits utilitaires d'interface (sans framework). Tout texte venant d'Internet passe par
 // textContent (via `h`), jamais par innerHTML.
 
+import {
+  AlertTriangle, Blocks, Check, CircleCheck, Copy, Download, ExternalLink, Eye, FileUp, FolderOpen, Hammer, Flame, Feather, Inbox, Info, Layers,
+  Minus, Monitor, Moon, Package, Pencil, Play, Plus, Rocket, Search, Settings, Shapes, Sparkles, Square, Sun, Trash2, Undo2, Upload, X, createElement,
+} from "lucide";
+
 export type Child = Node | string | number | null | false | undefined;
 
 export function h<K extends keyof HTMLElementTagNameMap>(
@@ -40,15 +45,21 @@ export const fmtSize = (b: number) =>
 
 export const badge = (text: string, cls = "") => h("span", { class: `badge ${cls}` }, text);
 
+const TOAST_ICON = { ok: "ok", err: "warn", info: "info" } as const;
+
 export function toast(kind: "ok" | "err" | "info", text: string, ms = 5500) {
   let box = document.getElementById("toasts");
   if (!box) {
     box = h("div", { id: "toasts" });
     document.body.append(box);
   }
-  const t = h("div", { class: `toast ${kind}`, role: "status" }, text);
+  const t = h("div", { class: `toast ${kind}`, role: kind === "err" ? "alert" : "status" }, icon(TOAST_ICON[kind], 20), h("span", { class: "toast-text" }, text));
   box.append(t);
-  setTimeout(() => t.remove(), ms);
+  // Sortie en fondu avant le retrait.
+  setTimeout(() => {
+    t.classList.add("leaving");
+    setTimeout(() => t.remove(), 220);
+  }, ms);
 }
 
 export interface ModalHandle {
@@ -69,7 +80,7 @@ export function modal(title: string, wide = false): ModalHandle {
     h(
       "div",
       { class: `modal${wide ? " wide" : ""}`, role: "dialog", "aria-label": title },
-      h("div", { class: "modal-head" }, h("h2", {}, title), h("button", { class: "btn ghost", onclick: close, "aria-label": "Fermer" }, "✕")),
+      h("div", { class: "modal-head" }, h("h2", {}, title), h("button", { class: "btn ghost icon-btn", onclick: close, "aria-label": "Fermer", title: "Fermer" }, icon("close"))),
       body,
     ),
   );
@@ -97,20 +108,31 @@ export function confirmDialog(title: string, text: string, okLabel: string, dang
   });
 }
 
-const ICONS: Record<string, string> = {
-  search: '<path d="M11 4a7 7 0 1 0 4.2 12.6l4.1 4.1 1.4-1.4-4.1-4.1A7 7 0 0 0 11 4Zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z"/>',
-  mods: '<path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/>',
-  packs: '<path d="M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Zm0 2.2 5.8 2.9L12 10 6.2 7.1 12 4.2ZM5 8.7l6 3v7.6l-6-3V8.7Zm8 10.6v-7.6l6-3v7.6l-6 3Z"/>',
-  add: '<path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7V4Z"/>',
-  settings:
-    '<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.4 5.2-.1-.9 1.8-1.4-1.8-3.1-2.2.8a7 7 0 0 0-1.5-.9L16.3 5h-3.6l-.3 2.2a7 7 0 0 0-1.5.9l-2.2-.8-1.8 3.1 1.8 1.4-.1.9.1.9-1.8 1.4 1.8 3.1 2.2-.8c.5.4 1 .7 1.5.9l.3 2.2h3.6l.3-2.2c.5-.2 1-.5 1.5-.9l2.2.8 1.8-3.1-1.8-1.4.1-.9Z"/>',
-  play: '<path d="M8 5v14l11-7L8 5Z"/>',
+// Une seule bibliothèque d'icônes (Lucide, en SVG). On n'importe que celles qu'on utilise.
+const ICONS = {
+  search: Search, mods: Blocks, packs: Layers, add: Upload, settings: Settings, play: Play, close: X, minimize: Minus, maximize: Square, restore: Copy,
+  download: Download, ok: CircleCheck, warn: AlertTriangle, info: Info, trash: Trash2, edit: Pencil, folder: FolderOpen, external: ExternalLink,
+  sun: Sun, moon: Moon, system: Monitor, package: Package, sparkles: Sparkles, inbox: Inbox, rocket: Rocket, undo: Undo2, plus: Plus, file: FileUp,
+  check: Check, eye: Eye, forge: Hammer, neoforge: Flame, fabric: Feather, quilt: Shapes,
 };
+export type IconName = keyof typeof ICONS;
 
-export function icon(name: keyof typeof ICONS): HTMLElement {
+export function icon(name: IconName, size = 18): HTMLElement {
   const s = h("span", { class: "ico" });
-  s.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">${ICONS[name]}</svg>`;
+  s.append(createElement(ICONS[name], { width: size, height: size, "stroke-width": 1.8, "aria-hidden": "true" }));
   return s;
+}
+
+/** Zone vide sympathique : icône dans une bulle de verre, un titre et une phrase. */
+export function emptyState(name: IconName, title: string, text = ""): HTMLElement {
+  return h("div", { class: "empty" }, h("div", { class: "empty-ico" }, icon(name, 28)), h("strong", {}, title), text && h("p", { class: "muted" }, text));
+}
+
+/** Squelettes de chargement (cartes de verre qui brillent). */
+export function skeletons(count = 4): HTMLElement[] {
+  return Array.from({ length: count }, () =>
+    h("div", { class: "skel-card", "aria-hidden": "true" }, h("div", { class: "skel skel-ico" }), h("div", { class: "skel-lines" }, h("div", { class: "skel" }), h("div", { class: "skel short" }), h("div", { class: "skel" }))),
+  );
 }
 
 export function promptDialog(title: string, label: string, initial: string, okLabel = "Valider"): Promise<string | null> {

@@ -1,7 +1,22 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, type Settings } from "../api";
 import { refresh, state } from "../state";
-import { errText, h, toast } from "../ui";
+import { getThemePref, setThemePref, type ThemePref } from "../theme";
+import { errText, h, icon, toast, type IconName } from "../ui";
+
+/** Sélecteur Sombre / Clair / Système (réglage purement visuel, gardé dans localStorage). */
+function themeSelector(): HTMLElement {
+  const options: [ThemePref, string, IconName][] = [["dark", "Sombre", "moon"], ["light", "Clair", "sun"], ["system", "Système", "system"]];
+  const wrap = h("div", { class: "seg", role: "group", "aria-label": "Thème de l'interface" });
+  const draw = () =>
+    wrap.replaceChildren(
+      ...options.map(([value, label, ico]) =>
+        h("button", { type: "button", "aria-pressed": getThemePref() === value ? "true" : "false", onclick: () => (setThemePref(value), draw()) }, icon(ico, 16), label),
+      ),
+    );
+  draw();
+  return wrap;
+}
 
 export const SUBFOLDER_TEXT: Record<Settings["subfolders"], string> = {
   off: "Pas de séparation : un seul dossier mods pour tout.",
@@ -71,6 +86,7 @@ export function settingsView(root: HTMLElement) {
 
   root.append(
     h("h1", {}, "Réglages"),
+    h("section", { class: "panel" }, h("h3", {}, "Apparence"), h("p", { class: "muted" }, "Sombre (Aurore Émeraude), clair (Glace) ou le thème de Windows."), themeSelector()),
     h(
       "section",
       { class: "panel" },
@@ -103,7 +119,7 @@ export function settingsView(root: HTMLElement) {
       "div",
       { class: "row end" },
       h("button", { class: "btn ghost", onclick: () => api.openFolder("app").catch((e) => toast("err", errText(e))) }, "Ouvrir le dossier des données"),
-      h("button", { class: "btn primary", onclick: () => void save() }, "Enregistrer"),
+      h("button", { class: "btn primary", onclick: () => void save() }, icon("check", 16), "Enregistrer"),
     ),
   );
 }

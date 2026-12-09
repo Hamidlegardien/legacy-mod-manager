@@ -2,7 +2,7 @@
 import { api, type Settings } from "../api";
 import { loaderName } from "../loaders";
 import { refresh, state } from "../state";
-import { badge, errText, h, toast } from "../ui";
+import { badge, errText, h, icon, toast } from "../ui";
 import { pathField, subfoldersSelect } from "./settings";
 
 export async function runSetup(root: HTMLElement, onDone: () => void) {
@@ -12,7 +12,7 @@ export async function runSetup(root: HTMLElement, onDone: () => void) {
   let step = 0;
 
   const draw = () => {
-    root.replaceChildren(h("div", { class: "setup" }, h("p", { class: "muted" }, `Étape ${step + 1} sur 3`), steps[step]()));
+    root.replaceChildren(h("div", { class: "setup" }, h("section", { class: "panel" }, h("p", { class: "muted" }, `Étape ${step + 1} sur 3`), steps[step]())));
   };
   const next = () => ((step += 1), draw());
 
@@ -54,8 +54,8 @@ export async function runSetup(root: HTMLElement, onDone: () => void) {
         h(
           "div",
           { class: "loader-cards" },
-          h("button", { class: "loader-card", onclick: () => ((draft.mode = "manual"), next()) }, h("strong", {}, "Manuel"), h("span", {}, "Les mods vont directement dans le dossier mods de Legacy Launcher. Simple et rapide.")),
-          h("button", { class: "loader-card", onclick: () => ((draft.mode = "modpack"), next()) }, h("strong", {}, "Modpack"), h("span", {}, "Tu crées des modpacks (ex. « Modpack 1 », « Modpack 2 ») et tu changes de jeu modé en un clic.")),
+          h("button", { class: "loader-card", onclick: () => ((draft.mode = "manual"), next()) }, h("span", { class: "lc-ico" }, icon("mods", 22)), h("strong", {}, "Manuel"), h("span", { class: "lc-text" }, "Les mods vont directement dans le dossier mods de Legacy Launcher. Simple et rapide.")),
+          h("button", { class: "loader-card", onclick: () => ((draft.mode = "modpack"), next()) }, h("span", { class: "lc-ico" }, icon("packs", 22)), h("strong", {}, "Modpack"), h("span", { class: "lc-text" }, "Tu crées des modpacks (ex. « Modpack 1 », « Modpack 2 ») et tu changes de jeu modé en un clic.")),
         ),
         h("p", { class: "muted" }, "Tu pourras changer ce choix dans les Réglages."),
       ),

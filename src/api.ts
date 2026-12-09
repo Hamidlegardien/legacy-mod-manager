@@ -134,6 +134,7 @@ export const api = {
   openFolder: (which: "mods" | "minecraft" | "app" | "modpack", modpack?: string) =>
     invoke<void>("open_folder", { which, modpack: modpack ?? null }),
   launchLauncher: () => invoke<void>("launch_launcher"),
+  applyWindowEffect: (dark: boolean) => invoke<"mica" | "acrylic" | "none">("apply_window_effect", { dark }),
 
   searchMods: (source: SourceId, query: SearchQuery) => invoke<ModHit[]>("search_mods", { source, query }),
   getModVersions: (source: SourceId, projectId: string, mcVersion: string | null, loader: LoaderId | null) =>
