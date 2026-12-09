@@ -1,0 +1,123 @@
+# Legacy Mod Manager
+
+Petite application Windows, **légère et rapide**, qui télécharge les mods Minecraft pour toi et les range au bon endroit pour **[Legacy Launcher](https://llaun.ch)**. Fini la recherche sur Internet, le téléchargement à la main et la copie dans le dossier `mods`.
+
+- Recherche sur **Modrinth** (sans rien configurer) et **CurseForge** (avec une clé gratuite).
+- Choix du **loader** pensé pour les débutants (Forge, NeoForge, Fabric, Quilt).
+- Installation des **dépendances** obligatoires, avec barre de progression et vérification des empreintes (sha1/sha512).
+- **Modpacks** : crée plusieurs jeux modés et passe de l'un à l'autre en un clic.
+- **Ajout manuel** par glisser-déposer, avec lecture des métadonnées des `.jar`.
+- Construite avec **Tauri v2 + Rust** (pas d'Electron) : installeur de quelques Mo, très peu de RAM.
+
+> Application indépendante, non affiliée à Legacy Launcher, Modrinth, CurseForge ni Mojang.
+
+## Installation
+
+1. Va dans les [Releases](../../releases) et télécharge le fichier `Legacy Mod Manager_x.y.z_x64-setup.exe`.
+2. Lance-le. WebView2 (composant Windows utilisé par l'interface) est installé automatiquement s'il manque.
+3. Au premier lancement, un assistant détecte ton dossier `.minecraft` et te pose trois questions.
+
+Windows SmartScreen peut afficher un avertissement : l'installeur n'est pas signé numériquement. Clique sur « Informations complémentaires » puis « Exécuter quand même ».
+
+## C'est quoi un loader ?
+
+Un **loader** est un programme à installer dans Minecraft pour qu'il sache charger des mods. Un mod ne marche qu'avec le loader pour lequel il a été fait.
+
+| Loader | En une phrase |
+| --- | --- |
+| **Forge** | Le plus ancien, énormément de gros mods (surtout jusqu'à la 1.20.1). |
+| **NeoForge** | Le successeur de Forge, utilisé par la plupart des gros mods récents (1.20.2+). |
+| **Fabric** | Léger et rapide, idéal pour les mods d'optimisation et les petites améliorations. |
+| **Quilt** | Compatible avec la plupart des mods Fabric. |
+
+Tu ne sais pas lequel prendre ? Clique sur **« Je ne sais pas, choisis pour moi »** : l'appli propose un loader selon ta version de Minecraft et les mods trouvés par ta recherche. Si le loader choisi n'est pas encore installé dans Legacy Launcher, l'appli te l'indique et t'explique comment l'installer (lien vers l'installeur officiel).
+
+## Obtenir une clé API CurseForge (optionnel)
+
+Modrinth marche sans clé. Pour activer CurseForge :
+
+1. Crée un compte gratuit sur <https://console.curseforge.com/>.
+2. Génère une clé API (« API keys »).
+3. Colle-la dans **Réglages → CurseForge**.
+
+La clé est stockée uniquement sur ton ordinateur (`%APPDATA%\LegacyModManager\settings.json`), jamais dans le code ni sur GitHub.
+
+**Téléchargement manuel requis.** Certains auteurs interdisent la distribution de leurs mods par des outils tiers. L'appli ne contourne jamais cette restriction : elle affiche « Téléchargement manuel requis », ouvre la page du mod dans ton navigateur, et tu glisses ensuite le fichier téléchargé dans l'onglet **Ajouter manuellement**.
+
+## Les deux modes
+
+À choisir dans **Réglages** (modifiable à tout moment).
+
+- **Mode manuel** : les mods vont directement dans le dossier `mods` de Legacy Launcher. L'onglet « Mes mods » liste ce dossier : activer/désactiver (le fichier est renommé en `.jar.disabled`) et supprimer.
+- **Mode modpack** : les mods vont dans des modpacks gérés par l'appli (`%APPDATA%\LegacyModManager\modpacks\<nom>\`). À la création d'un modpack, tu choisis la version de Minecraft et le loader ; la recherche est ensuite filtrée sur cette cible et le bon fichier de chaque mod est téléchargé automatiquement.
+
+### « Jouer avec ce modpack »
+
+- **Sous-dossiers activés dans Legacy Launcher** (méthode A) : les mods sont copiés dans le dossier séparé de la version (`.minecraft/home/<nom>/mods`).
+- **Sous-dossiers désactivés** (méthode B, marche toujours) : tes mods actuels sont **déplacés dans une sauvegarde** (`%APPDATA%\LegacyModManager\backups\`), puis les mods du modpack sont copiés. Le bouton **« Restaurer mes mods d'origine »** remet tout en place.
+
+Dans les deux cas, l'appli vérifie que Minecraft n'est pas lancé, ne supprime jamais un fichier qu'elle n'a pas installé (elle les met de côté) et te dit quelle version choisir dans Legacy Launcher.
+
+Les modpacks s'exportent en `.zip` (avec les mods) ou `.json` (liste seule, les mods sont retéléchargés à l'import). Les `.mrpack` Modrinth peuvent être importés.
+
+## Régler les « Sous-dossiers » dans Legacy Launcher
+
+Dans Legacy Launcher : menu **Paramètres** → **Paramètres du launcher et du jeu** → onglet **Minecraft** → **Dossier du jeu**. Trois modes existent :
+
+| Mode du launcher | Où vont les mods |
+| --- | --- |
+| Ne pas séparer | `.minecraft/mods` |
+| Un dossier par famille | `.minecraft/home/<famille>/mods` (ex. `Forge-1.12`, `Fabric-1.19`) |
+| Un dossier par version | `.minecraft/home/<version>/mods` (ex. `Forge 1.12.2`) |
+
+Reporte **le même réglage** dans les Réglages de Legacy Mod Manager. Quand tu installes Forge/Fabric/etc., indique **le même dossier de jeu** que celui de Legacy Launcher (ce dossier est celui que l'icône « dossier » du menu principal du launcher ouvre).
+
+## Limites connues
+
+- **Dossier du jeu et noms des dossiers séparés : non confirmés par la doc.** La documentation de Legacy Launcher ne donne ni l'emplacement par défaut du dossier du jeu sous Windows ni la façon dont les versions Forge/Fabric apparaissent dans `versions/`. L'appli teste les emplacements usuels (`%APPDATA%\.minecraft`, etc.), déduit le loader en lisant `versions/<nom>/<nom>.json`, et **devine** les noms de dossiers « famille » d'après les exemples de la doc. Tout est modifiable : champ « Chemin du dossier mods » dans les Réglages, et dossier visé modifiable avant chaque « Jouer ».
+- La doc ne dit pas explicitement que le dossier mods d'un dossier séparé est `home/<nom>/mods` : c'est une déduction.
+- Les jars qui contiennent seulement `META-INF/mods.toml` sont affichés comme Forge, mais peuvent être NeoForge (ancienne génération).
+- Sur CurseForge, la liste des loaders d'un résultat de recherche vient de ses derniers fichiers : elle peut être incomplète (un mod n'est alors pas grisé par erreur).
+- Pas encore : mise à jour automatique des mods d'un modpack, shaders et resource packs.
+- Les fichiers `config/` d'un `.mrpack` ne sont pas importés (seuls les mods le sont).
+- L'installeur n'est pas signé.
+
+## Développement
+
+Prérequis : [Node.js](https://nodejs.org/), [Rust](https://rustup.rs/) et les outils de compilation Windows (build tools Visual Studio recommandés).
+
+```powershell
+npm install
+npm run tauri dev      # lance l'appli en développement
+npm run tauri build    # génère l'installeur .exe (NSIS) dans src-tauri/target/release/bundle
+```
+
+Vérifications : `cargo fmt`, `cargo clippy --all-targets` et `cargo test` dans `src-tauri/` ; `npx tsc --noEmit` à la racine. Un test réseau optionnel : `cargo test -- --ignored`.
+
+> Si tu compiles avec la chaîne GNU de Rust et que ton chemin contient des espaces, `windres` échoue : définis `CARGO_TARGET_DIR` vers un dossier sans espace (ex. `C:\lmm-target`).
+
+### Structure
+
+```
+src/                 interface (TypeScript, sans framework)
+src-tauri/src/
+  commands/          commandes Tauri appelées par l'interface
+  sources/           trait ModSource + Modrinth + CurseForge
+  modpacks/          création, « Jouer » (sauvegarde/restauration), export/import
+  loaders/           détection des versions et loaders installés
+  fs/                téléchargement vérifié, lecture des jars, dossier mods
+```
+
+Pour ajouter une source de mods : implémenter le trait `ModSource` (`search`, `get_project`, `get_versions`, avec `get_dependencies` fourni) et l'ajouter dans `sources::source`.
+
+### Sécurité
+
+- Téléchargements uniquement depuis les CDN officiels (`cdn.modrinth.com`, `*.forgecdn.net`), en HTTPS, avec vérification sha1/sha512.
+- Noms de fichiers validés et extraction d'archives protégée contre le path traversal.
+- Pages web ouvertes depuis une liste de sites autorisés.
+- CSP stricte et permissions Tauri réduites au minimum (événements et boîtes de dialogue fichier).
+- Aucune clé ni secret dans le dépôt.
+
+## Licence
+
+[MIT](LICENSE)
