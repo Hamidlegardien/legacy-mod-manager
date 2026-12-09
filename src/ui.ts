@@ -14,8 +14,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     if (k === "class") el.className = String(v);
     else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v as EventListener);
     else if (k === "style" || k.startsWith("aria-") || k.startsWith("data-")) el.setAttribute(k, String(v));
-    else if (k in el) (el as unknown as Record<string, unknown>)[k] = v;
-    else el.setAttribute(k, v === true ? "" : String(v));
+    else if (k in el && k !== "list" && k !== "form") (el as unknown as Record<string, unknown>)[k] = v;
+    else el.setAttribute(k, v === true ? "" : String(v)); // `list` et `form` sont en lecture seule
   }
   for (const c of children.flat()) {
     if (c == null || c === false) continue;
