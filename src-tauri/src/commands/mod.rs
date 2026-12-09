@@ -4,6 +4,7 @@ pub mod local;
 pub mod modpacks;
 pub mod mods;
 pub mod settings;
+pub mod window;
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter};

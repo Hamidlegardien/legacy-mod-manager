@@ -2035,7 +2035,7 @@ dependencies = [
 
 [[package]]
 name = "legacy-mod-manager"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "dirs",
@@ -2055,6 +2055,7 @@ dependencies = [
  "tokio",
  "toml",
  "walkdir 3.1.0",
+ "window-vibrancy",
  "zip",
 ]
 
