@@ -11,6 +11,21 @@ Petite application Windows, **légère et rapide**, qui télécharge les mods Mi
 
 > Application indépendante, non affiliée à Legacy Launcher, Modrinth, CurseForge ni Mojang.
 
+![Recherche de mods](docs/screenshots/apres/01-recherche.png)
+
+| Modpacks | Choix du loader | Thème clair « Glace » |
+| --- | --- | --- |
+| ![Modpacks](docs/screenshots/apres/04-modpacks.png) | ![Choix du loader](docs/screenshots/apres/09-choix-loader.png) | ![Thème clair](docs/screenshots/apres/10-clair-recherche.png) |
+
+## Apparence
+
+Interface en verre « Liquid Glass » : panneaux translucides, taches de couleur douces en fond, barre de titre personnalisée. Thème **Sombre** (Aurore Émeraude), **Clair** (Glace) ou **Système**, au choix dans *Réglages → Apparence*.
+
+- **Flou Windows** : Mica sur Windows 11. Sur Windows 10, repli sur Acrylic (un peu moins fluide quand on déplace la fenêtre). Si aucun des deux n'est disponible, le fond est opaque aux couleurs du thème.
+- **Animations** désactivées automatiquement si Windows demande de réduire les animations.
+- **Polices** Space Grotesk et Inter, embarquées dans l'appli (aucune connexion nécessaire).
+- **Changer de palette** : toutes les couleurs sont des variables dans [`src/styles/theme.css`](src/styles/theme.css).
+
 ## Installation
 
 1. Va dans les [Releases](../../releases) et télécharge le fichier `Legacy Mod Manager_x.y.z_x64-setup.exe`.
@@ -100,6 +115,9 @@ Vérifications : `cargo fmt`, `cargo clippy --all-targets` et `cargo test` dans 
 
 ```
 src/                 interface (TypeScript, sans framework)
+  styles/theme.css   tokens de design (palettes sombre et claire, polices)
+  styles/app.css     composants en verre (boutons, cartes, fenêtres, toasts…)
+assets/logo.svg      logo « Cube Émeraude » (icônes générées avec `npm run tauri icon assets/logo.svg`)
 src-tauri/src/
   commands/          commandes Tauri appelées par l'interface
   sources/           trait ModSource + Modrinth + CurseForge
@@ -115,7 +133,7 @@ Pour ajouter une source de mods : implémenter le trait `ModSource` (`search`, `
 - Téléchargements uniquement depuis les CDN officiels (`cdn.modrinth.com`, `*.forgecdn.net`), en HTTPS, avec vérification sha1/sha512.
 - Noms de fichiers validés et extraction d'archives protégée contre le path traversal.
 - Pages web ouvertes depuis une liste de sites autorisés.
-- CSP stricte et permissions Tauri réduites au minimum (événements et boîtes de dialogue fichier).
+- CSP stricte et permissions Tauri réduites au minimum (événements, boutons de la barre de titre et boîtes de dialogue fichier).
 - Aucune clé ni secret dans le dépôt.
 
 ## Licence
