@@ -1,6 +1,7 @@
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { api, type LoaderId, type Modpack } from "../api";
 import { COMMON_MC, loaderBadge, loaderCards, loaderHelpBox, loaderName, recommend, showInstallLoaderHelp } from "../loaders";
+import { pathField } from "./settings";
 import { navigate, refresh, saveCtx, state } from "../state";
 import { add, badge, confirmDialog, emptyState, errText, h, icon, modal, promptDialog, toast } from "../ui";
 
@@ -166,7 +167,8 @@ export function modpacksView(root: HTMLElement) {
       return toast("err", errText(e));
     }
     const m = modal(`Jouer avec « ${p.name} »`, true);
-    const dir = h("input", { type: "text", value: t.dir });
+    const field = pathField("Dossier mods visé (modifiable)", t.dir, { directory: true });
+    const dir = field.input;
     const wanted = t.version_hint ?? `${loaderName(p.loader)} ${p.mc_version}`;
     add(m.body,
       h(
@@ -176,7 +178,7 @@ export function modpacksView(root: HTMLElement) {
           ? "Les Sous-dossiers de Legacy Launcher sont activés : les mods seront copiés dans le dossier séparé de cette version, sans toucher aux autres."
           : "Les Sous-dossiers sont désactivés : tes mods actuels seront mis à l'abri dans une sauvegarde, puis remplacés par ceux du modpack. Tu pourras revenir en arrière en un clic.",
       ),
-      h("label", {}, "Dossier mods visé (modifiable)", dir),
+      field.el,
       !t.loader_installed &&
         h("div", { class: "warn" }, `${loaderName(p.loader)} ${p.mc_version} n'est pas installé dans Legacy Launcher. `, h("button", { class: "btn small", onclick: () => showInstallLoaderHelp(p.loader, p.mc_version, state.settings.minecraft_dir) }, "Comment l'installer ?")),
       h("p", { class: "muted" }, "Minecraft doit être fermé. Les fichiers déjà présents ne sont jamais supprimés : ils sont déplacés dans une sauvegarde."),
@@ -189,13 +191,16 @@ export function modpacksView(root: HTMLElement) {
           {
             class: "btn primary",
             onclick: async () => {
+              let done;
               try {
-                await api.playModpack(p.name, dir.value.trim());
+                done = await api.playModpack(p.name, dir.value.trim());
               } catch (e) {
                 return toast("err", errText(e), 9000);
               }
               m.body.replaceChildren(
                 h("h3", {}, "C'est prêt !"),
+                h("p", {}, `${done.files.length} mod(s) copiés dans :`),
+                h("p", { class: "muted" }, done.target_dir),
                 h("p", {}, "Dans Legacy Launcher, choisis cette version puis lance le jeu :"),
                 h("p", {}, h("strong", {}, wanted)),
                 h(
