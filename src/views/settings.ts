@@ -1,6 +1,8 @@
+import { getVersion } from "@tauri-apps/api/app";
 import { open } from "@tauri-apps/plugin-dialog";
 import { api, type Settings } from "../api";
 import { refresh, state } from "../state";
+import { autoCheck, manualCheck, setAutoCheck } from "../update";
 import { getThemePref, setThemePref, type ThemePref } from "../theme";
 import { errText, h, icon, toast, type IconName } from "../ui";
 
@@ -86,6 +88,7 @@ export function settingsView(root: HTMLElement) {
 
   root.append(
     h("h1", {}, "Réglages"),
+    updatePanel(),
     h("section", { class: "panel" }, h("h3", {}, "Apparence"), h("p", { class: "muted" }, "Sombre (Aurore Émeraude), clair (Glace) ou le thème de Windows."), themeSelector()),
     h(
       "section",
@@ -121,5 +124,22 @@ export function settingsView(root: HTMLElement) {
       h("button", { class: "btn ghost", onclick: () => api.openFolder("app").catch((e) => toast("err", errText(e))) }, "Ouvrir le dossier des données"),
       h("button", { class: "btn primary", onclick: () => void save() }, icon("check", 16), "Enregistrer"),
     ),
+  );
+}
+
+/** Version installée, vérification manuelle et choix de la vérification au démarrage. */
+function updatePanel(): HTMLElement {
+  const ver = h("span", { class: "muted" }, "");
+  void getVersion().then((v) => (ver.textContent = `Version installée : ${v}`));
+  const auto = h("input", { type: "checkbox", checked: autoCheck(), onchange: () => setAutoCheck(auto.checked) }) as HTMLInputElement;
+  const btn = h("button", { class: "btn", onclick: async () => { btn.disabled = true; await manualCheck(); btn.disabled = false; } }, icon("download", 16), "Rechercher une mise à jour");
+  return h(
+    "section",
+    { class: "panel" },
+    h("h3", {}, "Mises à jour"),
+    h("p", { class: "muted" }, "Les mises à jour viennent des Releases GitHub du projet. Rien n'est installé sans ton accord."),
+    ver,
+    h("label", { class: "row" }, auto, "Vérifier au démarrage"),
+    h("div", { class: "row" }, btn),
   );
 }

@@ -5,6 +5,7 @@ import "./styles/app.css";
 import logo from "../assets/logo.svg";
 import { api } from "./api";
 import { drop, refresh, setNavigator, startProgressListener, state, type ViewId } from "./state";
+import { checkOnStart } from "./update";
 import { initTheme } from "./theme";
 import { errText, h, icon, toast } from "./ui";
 import { manualView } from "./views/manual";
@@ -89,6 +90,7 @@ async function boot() {
   }
   if (!state.settings.setup_done) await runSetup(app, shell);
   else shell();
+  void checkOnStart();
 }
 
 void boot();

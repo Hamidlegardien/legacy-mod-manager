@@ -1,6 +1,6 @@
 name: Release
 
-# Construit l'installeur Windows (.exe) à chaque tag « v* » et le publie dans une Release GitHub.
+# Construit l'installeur Windows (Inno Setup) à chaque tag « v* » et le publie dans une Release GitHub.
 on:
   push:
     tags: ["v*"]
@@ -27,12 +27,22 @@ jobs:
 
       - run: npm ci
 
-      - uses: tauri-apps/tauri-action@v0
+      - name: Compiler l'application
+        run: npm run tauri build -- --no-bundle
+
+      - name: Installer Inno Setup et récupérer le bootstrapper WebView2
+        run: |
+          choco install innosetup -y --no-progress
+          Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile MicrosoftEdgeWebview2Setup.exe
+
+      - name: Créer l'installeur
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" "/DWebView2Setup=$PWD\MicrosoftEdgeWebview2Setup.exe" installer\legacy-mod-manager.iss
+
+      - name: Publier la Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "Legacy Mod Manager ${{ github.ref_name }}"
-          releaseBody: "Installeur Windows (.exe). Voir le README pour la prise en main."
-          releaseDraft: false
-          prerelease: false
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          gh release create "${{ github.ref_name }}" "installer\Output\Legacy-Mod-Manager-Setup-$v.exe" --title "Legacy Mod Manager ${{ github.ref_name }}" --notes "Installeur Windows (.exe). Voir le README pour la prise en main."
