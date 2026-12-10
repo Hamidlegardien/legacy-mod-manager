@@ -117,6 +117,14 @@ pub fn apply(name: &str, target_dir: &str) -> Result<ActiveState> {
     {
         return Err(msg("Le dossier visé doit s'appeler « mods »."));
     }
+    let has_mods = std::fs::read_dir(pack_dir(name)?.join("mods"))?
+        .flatten()
+        .any(|e| e.path().is_file() && is_mod_file(&e.path()));
+    if !has_mods {
+        return Err(msg(
+            "Ce modpack ne contient aucun mod : ajoutes-en d'abord (Rechercher ou Ajouter manuellement), sinon il n'y aurait rien à copier.",
+        ));
+    }
     if active()?.is_some() {
         restore()?;
     }
