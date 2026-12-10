@@ -28,11 +28,15 @@ Interface en verre « Liquid Glass » : panneaux translucides, taches de couleur
 
 ## Installation
 
-1. Va dans les [Releases](../../releases) et télécharge le fichier `Legacy Mod Manager_x.y.z_x64-setup.exe`.
+1. Va dans les [Releases](../../releases) et télécharge le fichier `Legacy-Mod-Manager-Setup-x.y.z.exe` (installeur Inno Setup).
 2. Lance-le. WebView2 (composant Windows utilisé par l'interface) est installé automatiquement s'il manque.
 3. Au premier lancement, un assistant détecte ton dossier `.minecraft` et te pose trois questions.
 
 Windows SmartScreen peut afficher un avertissement : l'installeur n'est pas signé numériquement. Clique sur « Informations complémentaires » puis « Exécuter quand même ».
+
+## Mises à jour
+
+L'appli cherche une nouvelle version dans les [Releases](../../releases) au démarrage (désactivable dans *Réglages → Mises à jour*). Si une version existe, une carte te propose de l'installer : rien n'est téléchargé sans ton clic. L'installeur est vérifié (SHA-256) avant d'être lancé, puis l'appli se relance toute seule.
 
 ## C'est quoi un loader ?
 
@@ -104,7 +108,8 @@ Prérequis : [Node.js](https://nodejs.org/), [Rust](https://rustup.rs/) et les o
 ```powershell
 npm install
 npm run tauri dev      # lance l'appli en développement
-npm run tauri build    # génère l'installeur .exe (NSIS) dans src-tauri/target/release/bundle
+npm run tauri build -- --no-bundle   # compile src-tauri/target/release/legacy-mod-manager.exe
+# installeur : iscc /DAppVersion=x.y.z installer\legacy-mod-manager.iss  (Inno Setup 6) -> installer/Output
 ```
 
 Vérifications : `cargo fmt`, `cargo clippy --all-targets` et `cargo test` dans `src-tauri/` ; `npx tsc --noEmit` à la racine. Un test réseau optionnel : `cargo test -- --ignored`.

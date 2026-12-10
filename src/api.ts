@@ -123,6 +123,11 @@ export interface SearchQuery {
   offset: number;
 }
 
+export interface UpdateInfo {
+  version: string;
+  notes: string;
+}
+
 export const api = {
   getSettings: () => invoke<Settings>("get_settings"),
   saveSettings: (settings: Settings) => invoke<void>("save_settings", { settings }),
@@ -134,6 +139,8 @@ export const api = {
   openFolder: (which: "mods" | "minecraft" | "app" | "modpack", modpack?: string) =>
     invoke<void>("open_folder", { which, modpack: modpack ?? null }),
   launchLauncher: () => invoke<void>("launch_launcher"),
+  checkUpdate: () => invoke<UpdateInfo | null>("check_update"),
+  installUpdate: () => invoke<void>("install_update"),
   applyWindowEffect: (dark: boolean) => invoke<"mica" | "acrylic" | "none">("apply_window_effect", { dark }),
 
   searchMods: (source: SourceId, query: SearchQuery) => invoke<ModHit[]>("search_mods", { source, query }),

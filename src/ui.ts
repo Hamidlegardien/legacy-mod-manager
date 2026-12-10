@@ -47,12 +47,17 @@ export const badge = (text: string, cls = "") => h("span", { class: `badge ${cls
 
 const TOAST_ICON = { ok: "ok", err: "warn", info: "info" } as const;
 
-export function toast(kind: "ok" | "err" | "info", text: string, ms = 5500) {
+export function toastBox(): HTMLElement {
   let box = document.getElementById("toasts");
   if (!box) {
     box = h("div", { id: "toasts" });
     document.body.append(box);
   }
+  return box;
+}
+
+export function toast(kind: "ok" | "err" | "info", text: string, ms = 5500) {
+  const box = toastBox();
   const t = h("div", { class: `toast ${kind}`, role: kind === "err" ? "alert" : "status" }, icon(TOAST_ICON[kind], 20), h("span", { class: "toast-text" }, text));
   box.append(t);
   // Sortie en fondu avant le retrait.
