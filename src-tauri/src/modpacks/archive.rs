@@ -58,6 +58,8 @@ pub fn import_zip(src: &Path) -> Result<Modpack> {
         serde_json::from_str(&s)?
     };
     pack.name = unique_name(&pack.name)?;
+    // Les noms de fichiers du modpack.json importé ne sont pas fiables.
+    pack.mods.retain(|m| safe_filename(&m.filename).is_ok());
     let mods_dir = pack_dir(&pack.name)?.join("mods");
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i)?;
@@ -156,7 +158,10 @@ pub async fn import_mrpack(
         if f.env.as_ref().is_some_and(|e| e["client"] == "unsupported") {
             continue;
         }
-        let file = safe_filename(&f.path["mods/".len()..])?.to_string();
+        let Ok(file) = safe_filename(&f.path["mods/".len()..]).map(String::from) else {
+            warnings.push(format!("{} : nom de fichier refusé, ignoré.", f.path));
+            continue;
+        };
         let Some(url) = f.downloads.iter().find(|u| download::is_allowed_url(u)) else {
             warnings.push(format!(
                 "{file} : aucune adresse de téléchargement autorisée, ignoré."
