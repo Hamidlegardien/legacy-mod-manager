@@ -1,6 +1,6 @@
 [package]
 name = "legacy-mod-manager"
-version = "0.2.2"
+version = "0.2.3"
 description = "Télécharge et gère les mods Minecraft pour Legacy Launcher"
 edition = "2021"
 license = "MIT"
