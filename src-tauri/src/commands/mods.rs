@@ -69,8 +69,10 @@ pub async fn install_mod(
     sources::download_version(&state.client, &version, &t.dir.join(&file), progress).await?;
 
     // Remplace l'ancienne version du même mod (installée par l'application) pour éviter les doublons.
+    // safe_filename : un modpack importé peut contenir des noms piégés (« ..\..\ »).
     for old in modpacks::managed(&t)?.iter().filter(|m| {
-        m.source == version.source.as_str()
+        safe_filename(&m.filename).is_ok()
+            && m.source == version.source.as_str()
             && m.project_id == version.project_id
             && m.filename != file
     }) {

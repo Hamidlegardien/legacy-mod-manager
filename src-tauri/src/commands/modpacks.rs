@@ -191,6 +191,14 @@ async fn fetch_mod(
     pack: &Modpack,
     target: &ResolvedTarget,
 ) -> Result<PackMod> {
+    // L'identifiant vient d'un fichier importé : il finit dans l'adresse de l'API.
+    let id_ok = !m.project_id.is_empty()
+        && m.project_id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    if !id_ok {
+        return Err(msg("identifiant de mod invalide"));
+    }
     let versions = sources::source(client, source_id, key)
         .get_versions(&m.project_id, Some(&pack.mc_version), Some(pack.loader))
         .await?;
