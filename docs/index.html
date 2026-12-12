@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legacy Mod Manager : les mods Minecraft en un clic pour Legacy Launcher</title>
+  <meta name="description" content="Application Windows gratuite qui télécharge les mods Minecraft (Modrinth, CurseForge) et les range au bon endroit pour Legacy Launcher. Modpacks, loaders guidés, mises à jour.">
+  <meta property="og:title" content="Legacy Mod Manager">
+  <meta property="og:description" content="Les mods Minecraft en un clic, pour Legacy Launcher. Gratuit et open source.">
+  <meta property="og:image" content="https://hamidlegardien.github.io/legacy-mod-manager/screenshots/apres/01-recherche.png">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="nav">
+    <a class="brand" href="#top"><img src="logo.svg" alt="" width="28" height="28"> Legacy <span>Mods</span></a>
+    <nav aria-label="Navigation principale">
+      <a href="#fonctions">Fonctions</a>
+      <a href="#installer">Installer</a>
+      <a href="#faq">Questions</a>
+      <a href="https://github.com/Hamidlegardien/legacy-mod-manager">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="pill"><span class="dot"></span> Gratuit · Open source · Windows 10 / 11</p>
+      <h1>Les mods Minecraft<br>en un clic, pour <em>Legacy Launcher</em></h1>
+      <p class="lead">Cherche un mod, choisis ta version : l'appli le télécharge, installe ses dépendances et le range dans le bon dossier. Plus de copier-coller dans <code>mods</code>.</p>
+      <div class="ctas">
+        <a class="btn primary" id="download" href="https://github.com/Hamidlegardien/legacy-mod-manager/releases/latest">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+          <span>Télécharger <span id="version"></span></span>
+        </a>
+        <a class="btn" href="https://github.com/Hamidlegardien/legacy-mod-manager">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+          <span>Voir le code</span>
+        </a>
+      </div>
+      <p class="small" id="size">Installeur d'environ 6 Mo · aucun compte nécessaire</p>
+      <figure class="shot">
+        <img src="screenshots/apres/01-recherche.png" width="1120" height="740" alt="Écran de recherche de mods de Legacy Mod Manager">
+      </figure>
+    </section>
+
+    <section id="fonctions" class="section">
+      <h2>Tout ce qu'il faut, rien de plus</h2>
+      <div class="grid">
+        <article class="card"><h3>Modrinth et CurseForge</h3><p>Modrinth marche tout de suite. CurseForge avec une clé gratuite, stockée seulement sur ton PC.</p></article>
+        <article class="card"><h3>Le bon dossier, tout seul</h3><p>L'appli lit le dossier de jeu de Legacy Launcher et son réglage « Sous-dossiers ».</p></article>
+        <article class="card"><h3>Loader guidé</h3><p>Forge, NeoForge, Fabric ou Quilt. Tu hésites ? « Je ne sais pas, choisis pour moi ».</p></article>
+        <article class="card"><h3>Dépendances incluses</h3><p>Les mods requis sont ajoutés, et chaque fichier est vérifié (sha1/sha512).</p></article>
+        <article class="card"><h3>Modpacks</h3><p>Prépare plusieurs jeux modés et passe de l'un à l'autre. Tes mods d'origine sont sauvegardés.</p></article>
+        <article class="card"><h3>Glisser-déposer</h3><p>Un <code>.jar</code> téléchargé ailleurs ? Dépose-le, l'appli lit ses infos et le range.</p></article>
+        <article class="card"><h3>Import / export</h3><p>Partage tes modpacks en <code>.zip</code> ou <code>.json</code>, importe les <code>.mrpack</code> de Modrinth.</p></article>
+        <article class="card"><h3>Mises à jour</h3><p>Une nouvelle version ? L'appli te la propose. Rien ne s'installe sans ton clic.</p></article>
+        <article class="card"><h3>Léger</h3><p>Construit en Rust avec Tauri, pas d'Electron : démarrage instantané, peu de mémoire.</p></article>
+      </div>
+    </section>
+
+    <section class="section gallery" aria-label="Captures d'écran">
+      <figure><img src="screenshots/apres/04-modpacks.png" loading="lazy" width="1120" height="740" alt="Grille des modpacks avec le bouton Jouer avec ce modpack"><figcaption>Modpacks</figcaption></figure>
+      <figure><img src="screenshots/apres/09-choix-loader.png" loading="lazy" width="1120" height="740" alt="Choix du loader parmi Forge, NeoForge, Fabric et Quilt"><figcaption>Choix du loader</figcaption></figure>
+      <figure><img src="screenshots/apres/11-clair-modpacks.png" loading="lazy" width="1120" height="740" alt="Thème clair Glace"><figcaption>Thème clair « Glace »</figcaption></figure>
+    </section>
+
+    <section id="installer" class="section">
+      <h2>Installer en 3 étapes</h2>
+      <ol class="steps">
+        <li><span>1</span><div><h3>Télécharge</h3><p>Prends <code>Legacy-Mod-Manager-Setup</code> dans la <a href="https://github.com/Hamidlegardien/legacy-mod-manager/releases/latest">dernière version</a>.</p></div></li>
+        <li><span>2</span><div><h3>Installe</h3><p>Lance le fichier. Si Windows affiche un avertissement, lis la première question plus bas.</p></div></li>
+        <li><span>3</span><div><h3>Joue</h3><p>L'assistant retrouve Legacy Launcher. Cherche un mod, clique sur Installer, lance le jeu.</p></div></li>
+      </ol>
+    </section>
+
+    <section id="faq" class="section">
+      <h2>Questions</h2>
+      <details class="card">
+        <summary>« Windows a protégé votre ordinateur » : c'est un virus ?</summary>
+        <p>Non. Ce message de SmartScreen veut dire que l'installeur n'est pas encore signé numériquement, donc Windows ne connaît pas l'éditeur. Clique sur <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>. Le code est public, et chaque version est construite par GitHub Actions directement depuis ce code.</p>
+      </details>
+      <details class="card">
+        <summary>C'est gratuit ?</summary>
+        <p>Oui, entièrement, sous licence MIT. Pas de compte, pas de publicité.</p>
+      </details>
+      <details class="card">
+        <summary>Ça marche avec quel launcher ?</summary>
+        <p>Legacy Launcher (llaun.ch). L'appli peut aussi viser n'importe quel dossier <code>mods</code> que tu choisis dans les Réglages.</p>
+      </details>
+      <details class="card">
+        <summary>Pourquoi un mod dit « Téléchargement manuel requis » ?</summary>
+        <p>Certains auteurs CurseForge interdisent les téléchargements par des outils. L'appli respecte ce choix : elle ouvre la page du mod, tu le télécharges, puis tu le glisses dans l'appli.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Legacy Mod Manager · <a href="https://github.com/Hamidlegardien/legacy-mod-manager">GitHub</a> · <a href="https://github.com/Hamidlegardien/legacy-mod-manager/issues">Signaler un bug</a> · Licence MIT</p>
+    <p class="small">Projet indépendant, non affilié à Legacy Launcher, Modrinth, CurseForge ni Mojang.</p>
+  </footer>
+
+  <script>
+    // Lien direct vers l'installeur de la dernière version ; sinon on garde la page des releases.
+    fetch("https://api.github.com/repos/Hamidlegardien/legacy-mod-manager/releases/latest")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rel) => {
+        const a = rel && rel.assets.find((x) => /^Legacy-Mod-Manager-Setup.*\.exe$/.test(x.name));
+        if (!a) return;
+        document.getElementById("download").href = a.browser_download_url;
+        document.getElementById("version").textContent = rel.tag_name;
+        document.getElementById("size").textContent = `Installeur de ${(a.size / 1048576).toFixed(1).replace(".", ",")} Mo · aucun compte nécessaire`;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
