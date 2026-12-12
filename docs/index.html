@@ -94,10 +94,29 @@
         <p>Certains auteurs CurseForge interdisent les téléchargements par des outils. L'appli respecte ce choix : elle ouvre la page du mod, tu le télécharges, puis tu le glisses dans l'appli.</p>
       </details>
     </section>
+    <section id="signature" class="section">
+      <h2>Signature du code et confidentialité</h2>
+      <div class="card policy" lang="en">
+        <h3>Code signing policy</h3>
+        <p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
+        <p>Signed files are built by GitHub Actions directly from the public source code of this repository. Every release is approved manually before signing.</p>
+        <p><b>Team roles.</b> Committers and reviewers: <a href="https://github.com/Hamidlegardien">Hamidlegardien</a>. Approvers: <a href="https://github.com/Hamidlegardien">Hamidlegardien</a>.</p>
+      </div>
+      <div class="card policy" id="confidentialite">
+        <h3>Confidentialité</h3>
+        <p>L'application ne collecte aucune donnée personnelle et n'envoie aucune statistique. Elle contacte uniquement :</p>
+        <ul>
+          <li><b>api.github.com</b> au démarrage, pour vérifier s'il existe une nouvelle version (désactivable dans Réglages → Mises à jour) ;</li>
+          <li><b>Modrinth</b> et <b>CurseForge</b> (et leurs serveurs de fichiers) quand tu cherches ou installes un mod.</li>
+        </ul>
+        <p>Ta clé CurseForge et tes réglages restent sur ton ordinateur (<code>%APPDATA%\LegacyModManager</code>). Ce site n'utilise ni cookie ni outil de mesure d'audience ; il interroge l'API GitHub pour afficher la dernière version.</p>
+        <p lang="en" class="small">Privacy: this program does not collect personal data or telemetry. It only contacts api.github.com (update check, can be disabled) and the Modrinth / CurseForge APIs when the user searches for or installs a mod.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="foot">
-    <p>Legacy Mod Manager · <a href="https://github.com/Hamidlegardien/legacy-mod-manager">GitHub</a> · <a href="https://github.com/Hamidlegardien/legacy-mod-manager/issues">Signaler un bug</a> · Licence MIT</p>
+    <p>Legacy Mod Manager · <a href="https://github.com/Hamidlegardien/legacy-mod-manager">GitHub</a> · <a href="https://github.com/Hamidlegardien/legacy-mod-manager/issues">Signaler un bug</a> · <a href="#signature">Signature du code</a> · <a href="#confidentialite">Confidentialité</a> · Licence MIT</p>
     <p class="small">Projet indépendant, non affilié à Legacy Launcher, Modrinth, CurseForge ni Mojang.</p>
   </footer>
 
