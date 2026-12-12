@@ -95,6 +95,7 @@ export function settingsView(root: HTMLElement) {
       { class: "panel" },
       h("h3", {}, "Legacy Launcher"),
       mc.el,
+      h("p", { class: "muted" }, "Si Legacy Launcher est installé, ce dossier et les sous-dossiers sont lus automatiquement dans ses réglages. Pour forcer un autre dossier de mods, utilise le champ « Chemin du dossier mods »."),
       h("div", { class: "row" }, h("button", { class: "btn", onclick: async () => { const d = await api.detectMinecraftDir(); if (d) mc.input.value = d; else toast("info", "Aucun dossier détecté : indique-le à la main."); } }, "Détecter automatiquement")),
       h("label", {}, "Option « Sous-dossiers » de Legacy Launcher (Paramètres → Minecraft → Game folder)", sub),
       h("p", { class: "muted" }, "Mets ici le même réglage que dans le launcher. Les dossiers séparés se trouvent dans .minecraft/home/<nom>."),
