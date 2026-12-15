@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/Hamidlegardien/legacy-mod-manager/releases/latest"><img alt="Télécharger" src="https://img.shields.io/github/v/release/Hamidlegardien/legacy-mod-manager?style=for-the-badge&label=T%C3%A9l%C3%A9charger&color=10B981"></a>
   <a href="https://github.com/Hamidlegardien/legacy-mod-manager/releases"><img alt="Téléchargements" src="https://img.shields.io/github/downloads/Hamidlegardien/legacy-mod-manager/total?style=for-the-badge&label=T%C3%A9l%C3%A9chargements&color=22D3EE"></a>
+  <a href="https://github.com/Hamidlegardien/legacy-mod-manager/stargazers"><img alt="Étoiles" src="https://img.shields.io/github/stars/Hamidlegardien/legacy-mod-manager?style=for-the-badge&logo=github&label=%C3%89toiles&color=f5c518"></a>
   <img alt="Windows 10 / 11" src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=for-the-badge">
   <a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/Licence-MIT-22C55E?style=for-the-badge"></a>
 </p>
@@ -176,3 +177,13 @@ Pour ajouter une source de mods : implémenter le trait `ModSource` (`search`, `
 ## Licence
 
 [MIT](LICENSE)
+
+---
+
+<div align="center">
+
+<sub>⭐ Si le projet te plaît, laisse une étoile sur GitHub !</sub>
+
+<sub>Développé par <a href="https://github.com/Hamidlegardien">Hamid</a></sub>
+
+</div>
