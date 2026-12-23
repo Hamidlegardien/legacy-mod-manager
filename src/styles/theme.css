@@ -127,3 +127,8 @@
   --modal-bg: rgba(255, 255, 255, 0.82);
   --scrim: rgba(180, 196, 220, 0.5);
 }
+
+/* Acrylic (Windows 10) laisse passer le bureau bien plus que Mica : sur un bureau clair (ou sombre en
+   thème clair), un fond à 55-62 % fait tomber le texte secondaire sous 4,5:1. On couvre davantage. */
+:root[data-fx="acrylic"] { --fx-bg: rgba(10, 14, 26, 0.85); }
+:root[data-theme="light"][data-fx="acrylic"] { --fx-bg: rgba(232, 238, 246, 0.86); }
