@@ -257,7 +257,7 @@ fn hit_card(
     ok: bool,
 ) -> egui::Response {
     let p = c.p;
-    w::card(ui, &p, false, |ui| {
+    w::card(ui, &p, false, &hit.name, |ui| {
         ui.horizontal_top(|ui| {
             match &hit.icon_url {
                 Some(url) => {

@@ -199,11 +199,12 @@ pub fn panel<R>(ui: &mut egui::Ui, p: &Palette, add: impl FnOnce(&mut egui::Ui) 
         .inner
 }
 
-/// Carte cliquable (résultats de recherche, cartes de choix).
+/// Carte cliquable (résultats de recherche, cartes de choix). `label` est son nom pour l'accessibilité.
 pub fn card<R>(
     ui: &mut egui::Ui,
     p: &Palette,
     selected: bool,
+    label: &str,
     add: impl FnOnce(&mut egui::Ui) -> R,
 ) -> egui::Response {
     let frame = egui::Frame::new()
@@ -221,6 +222,16 @@ pub fn card<R>(
             .inner
     });
     let resp = r.response.interact(Sense::click());
+    // Visible par les lecteurs d'écran et pilotable au clavier comme un bouton.
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, label));
+    if resp.has_focus() {
+        ui.painter().rect_stroke(
+            resp.rect,
+            R_CARD,
+            Stroke::new(2.0, p.accent_text),
+            egui::StrokeKind::Outside,
+        );
+    }
     if resp.hovered() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
         ui.painter().rect_stroke(
@@ -446,7 +457,7 @@ pub fn loader_cards(
                 let sel = *selected == Some(*l);
                 let ok = loader_exists_for(*l, mc);
                 let c = theme::loader_color(l.id());
-                let resp = card(ui, p, sel, |ui| {
+                let resp = card(ui, p, sel, loader_name(l.id()), |ui| {
                     ui.set_min_height(118.0);
                     ui.horizontal(|ui| {
                         egui::Frame::new()

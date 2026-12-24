@@ -107,7 +107,7 @@ impl Setup {
                 (Mode::Modpack, "packs", "Modpack", "Tu crées des modpacks (ex. « Modpack 1 », « Modpack 2 ») et tu changes de jeu modé en un clic."),
             ];
             for (col, (mode, ico, title, text)) in cols.iter_mut().zip(choices) {
-                let r = w::card(col, &p, false, |ui| {
+                let r = w::card(col, &p, false, title, |ui| {
                     ui.set_min_height(130.0);
                     w::icon(ui, ico, 24.0, p.accent_text);
                     ui.label(RichText::new(title).font(theme::title(17.0)));

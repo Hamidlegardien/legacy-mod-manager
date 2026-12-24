@@ -472,15 +472,15 @@ impl App {
         }
     }
 
-    fn poll_update(&mut self) {
+    fn poll_update(&mut self, ctx: &egui::Context) {
         // Hors ligne ou limite GitHub : pas de bruit au démarrage.
         if let Some(Ok(u)) = widgets::take(&mut self.update_check) {
             self.update = u;
         }
         if let Some(r) = widgets::take(&mut self.update_install) {
             match r {
-                // L'installeur prend le relais : on libère les fichiers de l'appli.
-                Ok(()) => std::process::exit(0),
+                // L'installeur prend le relais : on ferme proprement pour libérer les fichiers.
+                Ok(()) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
                 Err(e) => self.core.err(e),
             }
         }
@@ -714,11 +714,15 @@ fn manual_dl_ui(
 }
 
 impl eframe::App for App {
+    /// Appelée même quand la fenêtre est cachée : la fin d'une mise à jour n'attend pas un affichage.
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.poll_update(ctx);
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.core.now = ctx.input(|i| i.time);
         self.apply_theme(&ctx);
-        self.poll_update();
         let p = self.core.p;
         theme::paint_background(ui.painter(), ui.max_rect(), &p);
 

@@ -27,11 +27,15 @@ fn main() {
         viewport,
         ..Default::default()
     };
-    if let Err(e) = eframe::run_native(
+    let result = eframe::run_native(
         "Legacy Mod Manager",
         options,
         Box::new(|cc| Ok(Box::new(ui::App::new(cc)))),
-    ) {
+    );
+    if let Err(e) = result {
         eprintln!("Erreur au lancement de l'application : {e}");
     }
+    // Ne pas attendre les tâches en cours (téléchargement, vérification de mise à jour) pour quitter.
+    drop(_guard);
+    rt.shutdown_background();
 }
