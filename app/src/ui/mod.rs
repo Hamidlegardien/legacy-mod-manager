@@ -43,7 +43,7 @@ pub struct Prefs {
 impl Default for Prefs {
     fn default() -> Self {
         Self {
-            theme: ThemePref::Dark,
+            theme: ThemePref::System,
             auto_update: true,
             mc: String::new(),
             loader: None,
@@ -266,10 +266,15 @@ impl App {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         egui_extras::install_image_loaders(&cc.egui_ctx);
         theme::install_fonts(&cc.egui_ctx);
-        let prefs: Prefs = app_dir()
+        let saved: Option<Prefs> = app_dir()
             .ok()
-            .and_then(|d| read_json(&d.join("ui.json")).ok().flatten())
-            .unwrap_or_default();
+            .and_then(|d| read_json(&d.join("ui.json")).ok().flatten());
+        // Premier lancement de la version native : on reprend le thème choisi dans l'ancienne version.
+        let first_run = saved.is_none();
+        let prefs = saved.unwrap_or_else(|| Prefs {
+            theme: theme::legacy_theme(),
+            ..Prefs::default()
+        });
         let ctx = cc.egui_ctx.clone();
         let mut core = Core {
             client: legacy_mod_manager_lib::sources::build_client(),
@@ -287,6 +292,9 @@ impl App {
             now: 0.0,
         };
         core.refresh();
+        if first_run {
+            core.save_prefs(); // la reprise ne se fait qu'une fois
+        }
         let setup = (!core.settings.setup_done).then(|| setup::Setup::new(&core));
         let update_check = core.prefs.auto_update.then(|| {
             let client = core.client.clone();
