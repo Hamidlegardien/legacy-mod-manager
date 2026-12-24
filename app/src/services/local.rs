@@ -1,6 +1,5 @@
 //! Ajout manuel de fichiers .jar (glisser-déposer).
 
-use super::AppState;
 use crate::config::Settings;
 use crate::error::{msg, Result};
 use crate::fs::jar::{self, JarInfo};
@@ -9,7 +8,6 @@ use crate::modpacks::{self, PackMod, Target};
 use crate::sources::modrinth::Modrinth;
 use serde::Serialize;
 use std::path::Path;
-use tauri::State;
 
 #[derive(Serialize)]
 pub struct JarReport {
@@ -24,7 +22,6 @@ fn is_jar(p: &Path) -> bool {
     p.extension().is_some_and(|e| e.eq_ignore_ascii_case("jar"))
 }
 
-#[tauri::command]
 pub async fn inspect_jars(paths: Vec<String>) -> Result<Vec<JarReport>> {
     tokio::task::spawn_blocking(move || {
         paths
@@ -65,13 +62,12 @@ pub struct Identified {
 }
 
 /// Bonus : retrouve un mod sur Modrinth grâce à l'empreinte sha1 du fichier.
-#[tauri::command]
-pub async fn identify_jar(state: State<'_, AppState>, path: String) -> Result<Option<Identified>> {
+pub async fn identify_jar(client: &reqwest::Client, path: String) -> Result<Option<Identified>> {
     let p = path.clone();
     let sha1 = tokio::task::spawn_blocking(move || jar::sha1_of(Path::new(&p)))
         .await
         .map_err(|e| msg(e.to_string()))??;
-    Ok(Modrinth::new(state.client.clone())
+    Ok(Modrinth::new(client.clone())
         .identify(&sha1)
         .await?
         .map(|v| Identified {
@@ -81,7 +77,6 @@ pub async fn identify_jar(state: State<'_, AppState>, path: String) -> Result<Op
 }
 
 /// Copie les .jar choisis vers la destination. Ne remplace jamais un fichier existant.
-#[tauri::command]
 pub async fn add_local_jars(paths: Vec<String>, target: Target) -> Result<Vec<String>> {
     let t = modpacks::resolve_target(&Settings::load(), &target)?;
     tokio::task::spawn_blocking(move || {

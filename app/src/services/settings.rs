@@ -3,31 +3,24 @@ use crate::error::{msg, Result};
 use crate::loaders::{self, InstalledVersion};
 use crate::modpacks::{self, apply};
 use std::path::Path;
-use tauri::AppHandle;
-use tauri_plugin_opener::OpenerExt;
 
-#[tauri::command]
 pub fn get_settings() -> Settings {
     Settings::load()
 }
 
-#[tauri::command]
 pub fn save_settings(settings: Settings) -> Result<()> {
     settings.save()
 }
 
-#[tauri::command]
 pub fn detect_minecraft_dir() -> Option<String> {
     config::detect_minecraft_dir().map(|p| p.to_string_lossy().into_owned())
 }
 
-#[tauri::command]
 pub fn list_installed_versions() -> Result<Vec<InstalledVersion>> {
     Ok(loaders::list_installed(&Settings::load().mc_dir()?))
 }
 
 /// Dossier `mods` que Legacy Launcher utilise pour une version, selon le mode Sous-dossiers.
-#[tauri::command]
 pub fn mods_dir_for_version(version_id: String) -> Result<String> {
     let s = Settings::load();
     let mc = s.mc_dir()?;
@@ -72,7 +65,6 @@ pub fn is_minecraft_running(mc_dir: &Path) -> bool {
     })
 }
 
-#[tauri::command]
 pub async fn minecraft_running() -> Result<bool> {
     let dir = Settings::load().mc_dir()?;
     tokio::task::spawn_blocking(move || is_minecraft_running(&dir))
@@ -90,9 +82,8 @@ const ALLOWED_HOSTS: [&str; 6] = [
 ];
 
 /// Ouvre une page web, uniquement sur une liste de sites connus.
-#[tauri::command]
-pub fn open_external(app: AppHandle, url: String) -> Result<()> {
-    let u = reqwest::Url::parse(&url).map_err(|_| msg("Adresse invalide."))?;
+pub fn open_external(url: &str) -> Result<()> {
+    let u = reqwest::Url::parse(url).map_err(|_| msg("Adresse invalide."))?;
     let host = u.host_str().unwrap_or("");
     let ok = u.scheme() == "https"
         && (ALLOWED_HOSTS
@@ -103,31 +94,25 @@ pub fn open_external(app: AppHandle, url: String) -> Result<()> {
     if !ok {
         return Err(msg("Ce site n'est pas dans la liste des sites autorisés."));
     }
-    app.opener()
-        .open_url(url, None::<&str>)
-        .map_err(|e| msg(e.to_string()))
+    opener::open_browser(url).map_err(|e| msg(e.to_string()))
 }
 
 /// `which` : « mods », « minecraft », « app » ou « modpack » (avec `modpack`).
-#[tauri::command]
-pub fn open_folder(app: AppHandle, which: String, modpack: Option<String>) -> Result<()> {
+pub fn open_folder(which: &str, modpack: Option<&str>) -> Result<()> {
     let s = Settings::load();
-    let dir = match which.as_str() {
+    let dir = match which {
         "mods" => s.mods_dir()?,
         "minecraft" => s.mc_dir()?,
         "app" => config::app_dir()?,
         "modpack" => {
-            modpacks::pack_dir(&modpack.ok_or_else(|| msg("Modpack manquant."))?)?.join("mods")
+            modpacks::pack_dir(modpack.ok_or_else(|| msg("Modpack manquant."))?)?.join("mods")
         }
         _ => return Err(msg("Dossier inconnu.")),
     };
     std::fs::create_dir_all(&dir)?;
-    app.opener()
-        .open_path(dir.to_string_lossy(), None::<&str>)
-        .map_err(|e| msg(e.to_string()))
+    opener::open(&dir).map_err(|e| msg(e.to_string()))
 }
 
-#[tauri::command]
 pub fn launch_launcher() -> Result<()> {
     let s = Settings::load();
     let p = Path::new(s.launcher_path.trim());

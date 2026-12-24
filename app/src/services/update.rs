@@ -1,10 +1,8 @@
 //! Mise à jour depuis les Releases GitHub du dépôt : vérification, puis installation à la demande.
-use super::AppState;
 use crate::error::{msg, Result};
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tauri::{AppHandle, State};
 use tokio::io::AsyncWriteExt;
 
 const REPO: &str = "Hamidlegardien/legacy-mod-manager";
@@ -26,10 +24,10 @@ struct Asset {
 
 #[derive(Serialize)]
 pub struct UpdateInfo {
-    version: String,
-    notes: String,
-    url: String,
-    sha256: String,
+    pub version: String,
+    pub notes: String,
+    pub url: String,
+    pub sha256: String,
 }
 
 fn parse(v: &str) -> Option<(u64, u64, u64)> {
@@ -88,28 +86,22 @@ async fn latest(client: &reqwest::Client) -> Result<Option<UpdateInfo>> {
     }))
 }
 
-#[tauri::command]
-pub async fn check_update(state: State<'_, AppState>) -> Result<Option<UpdateInfo>> {
-    latest(&state.client).await
+pub async fn check_update(client: &reqwest::Client) -> Result<Option<UpdateInfo>> {
+    latest(client).await
 }
 
 /// Télécharge l'installeur, vérifie son empreinte SHA-256, le lance puis ferme l'appli.
-#[tauri::command]
-pub async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
+/// Après un succès, l'appelant doit quitter l'appli pour libérer les fichiers.
+pub async fn install_update(client: &reqwest::Client) -> Result<()> {
     // On redemande la version à GitHub plutôt que de faire confiance à l'interface.
-    let info = latest(&state.client)
+    let info = latest(client)
         .await?
         .ok_or_else(|| msg("Tu as déjà la dernière version."))?;
     let dir = std::env::temp_dir().join("LegacyModManagerUpdate");
     tokio::fs::create_dir_all(&dir).await?;
     let dest = dir.join("Legacy-Mod-Manager-Setup.exe");
 
-    let resp = state
-        .client
-        .get(&info.url)
-        .send()
-        .await?
-        .error_for_status()?;
+    let resp = client.get(&info.url).send().await?.error_for_status()?;
     let mut file = tokio::fs::File::create(&dest).await?;
     let mut hash = Sha256::new();
     let mut stream = resp.bytes_stream();
@@ -130,7 +122,6 @@ pub async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Resul
     std::process::Command::new(&dest)
         .args(["/SILENT", "/SUPPRESSMSGBOXES", "/CLOSEAPPLICATIONS"])
         .spawn()?;
-    app.exit(0);
     Ok(())
 }
 
