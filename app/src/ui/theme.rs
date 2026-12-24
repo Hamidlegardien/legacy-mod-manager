@@ -8,10 +8,77 @@ use std::sync::Arc;
 #[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum ThemePref {
-    #[default]
     Dark,
     Light,
+    /// Par défaut, comme l'ancienne version : suit le thème de Windows.
+    #[default]
     System,
+}
+
+/// Thème choisi dans l'ancienne version (WebView2, clé localStorage « lmm.theme »), pour le garder
+/// après la mise à jour. shortcut: lit les octets bruts de LevelDB ; si la valeur est compressée
+/// ou absente, on garde « Système » (le défaut de l'ancienne version).
+pub fn legacy_theme() -> ThemePref {
+    let Some(dir) = dirs::data_local_dir()
+        .map(|d| d.join("app.legacymodmanager.desktop/EBWebView/Default/Local Storage/leveldb"))
+    else {
+        return ThemePref::System;
+    };
+    let mut files: Vec<_> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| matches!(p.extension().and_then(|e| e.to_str()), Some("log" | "ldb")))
+        .collect();
+    // Du plus récent au plus ancien : la première valeur trouvée est l'actuelle.
+    files.sort_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok());
+    files
+        .iter()
+        .rev()
+        .find_map(|f| std::fs::read(f).ok().and_then(|b| parse_legacy_theme(&b)))
+        .unwrap_or(ThemePref::System)
+}
+
+/// Dernière valeur écrite pour « lmm.theme » dans un fichier LevelDB.
+fn parse_legacy_theme(bytes: &[u8]) -> Option<ThemePref> {
+    const KEY: &[u8] = b"lmm.theme";
+    let mut found = None;
+    for (i, _) in bytes
+        .windows(KEY.len())
+        .enumerate()
+        .filter(|(_, w)| *w == KEY)
+    {
+        // La valeur suit la clé après un ou deux octets de format.
+        let after = &bytes[i + KEY.len()..bytes.len().min(i + KEY.len() + 12)];
+        let has = |v: &[u8]| after.windows(v.len()).any(|w| w == v);
+        found = if has(b"light") {
+            Some(ThemePref::Light)
+        } else if has(b"dark") {
+            Some(ThemePref::Dark)
+        } else if has(b"system") {
+            Some(ThemePref::System)
+        } else {
+            found
+        };
+    }
+    found
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_last_legacy_theme() {
+        let log = b"..._http://tauri.localhost\x00\x01lmm.theme\x05\x01light!META...lmm.theme\x05\x01dark--";
+        assert_eq!(parse_legacy_theme(log), Some(ThemePref::Dark));
+        assert_eq!(
+            parse_legacy_theme(b"lmm.theme\x01\x01light"),
+            Some(ThemePref::Light)
+        );
+        assert_eq!(parse_legacy_theme(b"rien ici"), None);
+    }
 }
 
 /// Couleurs de l'interface. Toutes les autres couleurs en dérivent.
