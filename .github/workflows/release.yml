@@ -14,31 +14,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: "src-tauri -> target"
-
-      - run: npm ci
+          workspaces: "app -> target"
 
       - name: Compiler l'application
-        run: npm run tauri build -- --no-bundle
+        working-directory: app
+        run: cargo build --release
 
-      - name: Installer Inno Setup et récupérer le bootstrapper WebView2
-        run: |
-          choco install innosetup -y --no-progress
-          Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile MicrosoftEdgeWebview2Setup.exe
+      - name: Installer Inno Setup
+        run: choco install innosetup -y --no-progress
 
       - name: Créer l'installeur
         run: |
           $v = "${{ github.ref_name }}".TrimStart("v")
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" "/DWebView2Setup=$PWD\MicrosoftEdgeWebview2Setup.exe" installer\legacy-mod-manager.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" installer\legacy-mod-manager.iss
 
       - name: Publier la Release
         env:
