@@ -44,7 +44,7 @@
 | **Ajout manuel** | Glisser-déposer de `.jar`, lecture des infos du mod |
 | **Import / export** | `.zip`, `.json` et `.mrpack` (Modrinth) |
 | **Mises à jour** | Proposées au démarrage, jamais installées sans ton accord |
-| **Léger** | Tauri v2 + Rust (pas d'Electron) : installeur de ~6 Mo, démarrage instantané |
+| **100 % natif** | Écrit entièrement en Rust (egui), sans navigateur intégré ni WebView2 : démarrage instantané, peu de mémoire |
 
 | Modpacks | Choix du loader | Thème clair « Glace » |
 | --- | --- | --- |
@@ -53,19 +53,18 @@
 ## Installation
 
 1. Télécharge **`Legacy-Mod-Manager-Setup-x.y.z.exe`** depuis la [dernière version](https://github.com/Hamidlegardien/legacy-mod-manager/releases/latest).
-2. Lance-le. WebView2 (composant Windows utilisé par l'interface) est installé automatiquement s'il manque.
+2. Lance-le. Rien d'autre à installer : l'appli est 100 % native.
 3. Au premier lancement, l'appli retrouve le dossier de jeu de Legacy Launcher et te pose trois questions.
 
 > **« Windows a protégé votre ordinateur » ?** L'installeur n'est pas encore signé numériquement, donc Windows SmartScreen ne connaît pas l'éditeur. Ce n'est pas une alerte de virus. Clique sur **Informations complémentaires**, puis **Exécuter quand même**. Le code est public et chaque version est construite par GitHub Actions.
 
 ## Apparence
 
-Interface en verre « Liquid Glass » : panneaux translucides, taches de couleur douces en fond, barre de titre personnalisée. Thème **Sombre** (Aurore Émeraude), **Clair** (Glace) ou **Système**, au choix dans *Réglages → Apparence*.
+Interface native en panneaux translucides sur un fond aux taches de couleur douces, avec la barre de titre de Windows. Thème **Sombre** (Aurore Émeraude), **Clair** (Glace) ou **Système**, au choix dans *Réglages → Apparence*.
 
-- **Flou Windows** : Mica sur Windows 11. Sur Windows 10, repli sur Acrylic (un peu moins fluide quand on déplace la fenêtre). Si aucun des deux n'est disponible, le fond est opaque aux couleurs du thème.
-- **Animations** désactivées automatiquement si Windows demande de réduire les animations.
-- **Polices** Space Grotesk et Inter, embarquées dans l'appli (aucune connexion nécessaire).
-- **Changer de palette** : toutes les couleurs sont des variables dans [`src/styles/theme.css`](src/styles/theme.css).
+- **Police** : Segoe UI, celle de Windows (aucun téléchargement).
+- **Icônes** : [Lucide](https://lucide.dev), intégrées à l'exe.
+- **Changer de palette** : toutes les couleurs sont dans [`app/src/ui/theme.rs`](app/src/ui/theme.rs).
 
 ## Mises à jour
 
@@ -136,28 +135,29 @@ L'appli lit ce réglage directement dans Legacy Launcher : rien à reporter. Qua
 
 ## Développement
 
-Prérequis : [Node.js](https://nodejs.org/), [Rust](https://rustup.rs/) et les outils de compilation Windows (build tools Visual Studio recommandés).
+Prérequis : [Rust](https://rustup.rs/) et les outils de compilation Windows (build tools Visual Studio recommandés). Rien d'autre : pas de Node.js.
 
 ```powershell
-npm install
-npm run tauri dev      # lance l'appli en développement
-npm run tauri build -- --no-bundle   # compile src-tauri/target/release/legacy-mod-manager.exe
+cd app
+cargo run              # lance l'appli en développement
+cargo build --release  # compile app/target/release/legacy-mod-manager.exe
 # installeur : iscc /DAppVersion=x.y.z installer\legacy-mod-manager.iss  (Inno Setup 6) -> installer/Output
 ```
 
-Vérifications : `cargo fmt`, `cargo clippy --all-targets` et `cargo test` dans `src-tauri/` ; `npx tsc --noEmit` à la racine. Un test réseau optionnel : `cargo test -- --ignored`.
+Vérifications : `cargo fmt`, `cargo clippy --all-targets` et `cargo test` dans `app/`. Un test réseau optionnel : `cargo test -- --ignored`.
+
+En développement, `LMM_SHOTS=<dossier> cargo run` parcourt les écrans, enregistre une capture de chacun puis ferme l'appli (aucun réglage modifié).
 
 > Si tu compiles avec la chaîne GNU de Rust et que ton chemin contient des espaces, `windres` échoue : définis `CARGO_TARGET_DIR` vers un dossier sans espace (ex. `C:\lmm-target`).
 
 ### Structure
 
 ```
-src/                 interface (TypeScript, sans framework)
-  styles/theme.css   tokens de design (palettes sombre et claire, polices)
-  styles/app.css     composants en verre (boutons, cartes, fenêtres, toasts…)
-assets/logo.svg      logo « Cube Émeraude » (icônes générées avec `npm run tauri icon assets/logo.svg`)
-src-tauri/src/
-  commands/          commandes Tauri appelées par l'interface
+assets/logo.svg      logo « Cube Émeraude »
+app/src/
+  main.rs            démarrage (fenêtre, runtime tokio)
+  ui/                interface native egui : thème, composants, un fichier par écran
+  services/          fonctions appelées par l'interface (recherche, installation, modpacks, réglages, mises à jour)
   sources/           trait ModSource + Modrinth + CurseForge
   modpacks/          création, « Jouer » (sauvegarde/restauration), export/import
   loaders/           détection des versions et loaders installés
@@ -171,7 +171,7 @@ Pour ajouter une source de mods : implémenter le trait `ModSource` (`search`, `
 - Téléchargements uniquement depuis les CDN officiels (`cdn.modrinth.com`, `*.forgecdn.net`), en HTTPS, avec vérification sha1/sha512.
 - Noms de fichiers validés et extraction d'archives protégée contre le path traversal.
 - Pages web ouvertes depuis une liste de sites autorisés.
-- CSP stricte et permissions Tauri réduites au minimum (événements, boutons de la barre de titre et boîtes de dialogue fichier).
+- Pas de navigateur intégré : aucune page web ni script distant exécuté par l'appli.
 - Aucune clé ni secret dans le dépôt.
 
 ## Licence
